@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+/* Paleta DelaCrem, tomada de la foto del hero (turquesa + caramelo + pistacho + chocolate + frambuesa).
+   turquesa / turquesa-claro: marca (círculo y cuchara del logo).
+   laguna: fondo de la presentación (el turquesa profundo de la foto).
+   turquesa-hondo, caramelo-hondo, frambuesa: textos y botones con contraste AA sobre blanco. */
+@theme {
+  --color-turquesa: #5497AA;
+  --color-turquesa-claro: #64B4C6;
+  --color-turquesa-suave: #E3F2F4;
+  --color-turquesa-hondo: #2F6E80;
+  --color-laguna: #3A7173;
+  --color-laguna-hondo: #23494B;
+  --color-petroleo: #16353D;
+  --color-petroleo-2: #2B4E57;
+  --color-caramelo: #C2860B;
+  --color-caramelo-claro: #F7C863;
+  --color-caramelo-suave: #FDF1D8;
+  --color-caramelo-hondo: #8A5A06;
+  --color-pistacho: #9DB35F;
+  --color-pistacho-suave: #EEF3DD;
+  --color-chocolate: #5B3424;
+  --color-frambuesa: #C8234A;
+  --color-frambuesa-suave: #FBE4EA;
+  --color-vainilla: #F3DDB8;
+  --color-crema: #FFF8EE;
+  --color-crema-2: #FBEBD6;
+  --color-nube: #F6F8F8;
+
+  --font-titulo: "Young Serif", Georgia, serif;
+  --font-frase: "Caveat", "Segoe Script", cursive;
+  --font-sans: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; text-size-adjust: 100%; }
+  html, body { overflow-x: clip; }
+  body { @apply bg-white text-petroleo font-sans antialiased; overscroll-behavior-y: none; }
+  :focus-visible { outline: 3px solid var(--color-turquesa-hondo); outline-offset: 3px; }
+}
+
+/* Skeleton reutilizable */
+.skeleton {
+  background: linear-gradient(100deg, #EEF1F1 30%, #F8FAFA 50%, #EEF1F1 70%);
+  background-size: 300% 100%;
+  animation: skeleton 1.3s ease-in-out infinite;
+}
+@keyframes skeleton { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.skeleton-oscuro {
+  background: linear-gradient(100deg, #1B3E46 30%, #27525B 50%, #1B3E46 70%);
+  background-size: 300% 100%;
+  animation: skeleton 1.3s ease-in-out infinite;
+}
+.skeleton-laguna {
+  background: linear-gradient(100deg, #437C7E 30%, #5A9496 50%, #437C7E 70%);
+  background-size: 300% 100%;
+  animation: skeleton 1.3s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) { .skeleton, .skeleton-oscuro, .skeleton-laguna { animation-duration: 3s; } }
