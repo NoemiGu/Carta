@@ -103,7 +103,7 @@ export default function EscenaHelado({ cantidad, elegidos, salsa, extras, etique
       className="escena-helado relative mx-auto w-full overflow-hidden rounded-[1.5rem]"
       style={{ background: 'radial-gradient(130% 95% at 30% 16%, var(--luz, #fff) 0%, var(--fondo, #E2EEF1) 58%, var(--sombra, #A9C1C9) 100%)' }}
     >
-      <canvas ref={lienzo} className="block aspect-[10/16] w-full md:aspect-[10/13]" role="img" aria-label={etiqueta} />
+      <canvas ref={lienzo} className="block aspect-[10/13] w-full" role="img" aria-label={etiqueta} />
       {!lista && <div className="skeleton absolute inset-0" aria-hidden="true" />}
     </div>
   );

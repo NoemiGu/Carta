@@ -82,7 +82,7 @@ for (const modo of ['no-preference', 'reduce']) {
   await page.screenshot({ path: `${OUT}/${tag}-5-carta.png` });
   const fondo = await page.evaluate(() => getComputedStyle(document.getElementById('carta')).backgroundColor);
   ok(fondo === 'rgb(255, 255, 255)', `[${tag}] "Nuestra carta" con fondo blanco`);
-  const secciones = await page.locator('#carta section > div > div > h2').allInnerTexts();
+  const secciones = await page.locator('#carta h2[id^="t-"]').allInnerTexts();
   ok(secciones.join('|') === 'Helado soft|Helado artesanal|Arma tu waffle|Copas y batidos|Tortas y pastelería|Bebidas', `[${tag}] secciones: ${secciones.join(', ')}`);
 
   // Sin la cuadrícula de fotos: solo la barra de secciones, que lleva directo a cada una
@@ -110,23 +110,49 @@ for (const modo of ['no-preference', 'reduce']) {
   // Artesanal
   await page.evaluate(() => document.getElementById('sec-artesanal').scrollIntoView());
   await page.waitForTimeout(600);
-  await page.getByRole('radio', { name: /^3 bolitas/ }).tap();
+  await page.getByRole('radio', { name: /^3 porciones/ }).tap();
   await page.waitForTimeout(400);
-  await page.getByRole('radio', { name: 'Melón' }).tap();
+  ok(!(await page.getByRole('radio', { name: 'Melón' }).count()), `[${tag}] artesanal: los sabores van en un desplegable por porción`);
+  const orden = await page.getByRole('combobox').evaluateAll((cs) => cs.map((c) => c.getAttribute('aria-label')));
+  ok(orden.map((x) => x.slice(0, 10)).join() === 'Porción 3:,Porción 2:,Porción 1:', `[${tag}] artesanal: casillas en el mismo orden del cono (${orden.join(', ')})`);
+  // lo que se abre nunca queda debajo del helado ni cortado, parta donde parta la página
+  const tapados = [];
+  for (const [que, abre, ve] of [['Salsa', /^Salsa:/, '#art-salsas li'], ['Toppings', /^Toppings:/, '#art-toppings li'], ['Porción 3', null, '[role=option]:first-child'], ['Porción 1', null, '[role=option]:first-child']]) {
+    const b = abre ? page.getByRole('button', { name: abre }) : page.getByRole('combobox', { name: que });
+    for (const y of [330, 420, 560, 700, 800]) {
+      await b.evaluate((e, y) => window.scrollBy(0, e.getBoundingClientRect().top - y), y); await page.waitForTimeout(120);
+      await b.evaluate((e) => e.click()); await page.waitForTimeout(800);
+      const bien = await page.evaluate(([ve, abre]) => {
+        const f = document.querySelector('[data-helado-fijo]').getBoundingClientRect().bottom - 12;
+        const r = (abre ? [...document.querySelectorAll(ve)] : [document.querySelector('[role=listbox]')]).map((e) => e.getBoundingClientRect());
+        return r.length > 0 && r.every((x) => x.top >= f && x.bottom <= innerHeight);
+      }, [ve, !!abre]);
+      if (!bien) tapados.push(`${que}@${y}`);
+      if (y === 330) await page.screenshot({ path: `${OUT}/${tag}-8-abierto-${que}.png` });
+      await b.evaluate((e) => e.click()); await page.waitForTimeout(400);
+    }
+  }
+  ok(!tapados.length, `[${tag}] artesanal: salsas, toppings y sabores se abren a la vista, nunca debajo del helado ${tapados.join(' ')}`);
+  await page.getByRole('combobox', { name: 'Porción 3' }).tap();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${OUT}/${tag}-8-desplegable.png` });
+  await page.getByRole('option', { name: 'Melón' }).tap();
+  await page.getByRole('button', { name: /^Salsa:/ }).tap();
   await page.getByRole('button', { name: 'Chocolate', exact: true }).tap();
+  await page.getByRole('button', { name: /^Toppings:/ }).tap();
   await page.getByRole('button', { name: 'Mostacillas' }).tap();
   await page.waitForTimeout(1800);
   await page.waitForTimeout(3200);
   const art = await page.evaluate(() => ({ ...document.querySelector('.escena-helado canvas').dataset }));
   ok(art.bolas === '3' && art.sabores.split(',')[2] === 'melon' && art.salsa === 'salsa-chocolate' && (art.toppings || '').split(',').includes('mostacillas'), `[${tag}] artesanal: 3 bolas en el cono, la de arriba de melón, con salsa de chocolate (${art.sabores} · ${art.salsa})`);
   await page.screenshot({ path: `${OUT}/${tag}-8-artesanal.png` });
-  await page.getByRole('button', { name: /^Pedir 3 bolas/ }).tap();
-  ok((await wa()).includes('3 bolas (pistacho, frutilla y melón), con salsa de chocolate y mostacillas'), `[${tag}] artesanal: pedido "${(await wa()).split(': ')[1]}"`);
-  await page.getByRole('radio', { name: /^1 bolita/ }).tap();
+  await page.getByRole('button', { name: /^Pedir 3 porciones/ }).tap();
+  ok((await wa()).includes('3 porciones (pistacho, frutilla y melón), con salsa de chocolate y mostacillas'), `[${tag}] artesanal: pedido "${(await wa()).split(': ')[1]}"`);
+  await page.getByRole('radio', { name: /^1 porción/ }).tap();
   await page.waitForTimeout(900);
   await page.waitForTimeout(600);
   const una = await page.evaluate(() => Number(document.querySelector('.escena-helado canvas').dataset.bolas));
-  ok(una === 1, `[${tag}] artesanal: al elegir 1 bolita queda una sola`);
+  ok(una === 1, `[${tag}] artesanal: al elegir 1 porción queda una sola`);
 
   // Waffle
   await page.evaluate(() => document.getElementById('sec-waffles').scrollIntoView());

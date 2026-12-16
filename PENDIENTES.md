@@ -18,6 +18,7 @@ La escena usa renders de Blender pintados en la web. **Un sabor o una salsa nuev
 - **Salsa nueva:** una línea en `armadores.artesanal.salsas`, por ejemplo
   `{ id: 'salsa-maracuya', nombre: 'Maracuyá', color: '#E8A510' },`
 - **Topping nuevo:** combinar los moldes 3D que ya existen (almendra, nuez, mostacilla, rizo, frambuesa, pistacho, galleta, lasca...) con cantidad, tamaño y color. Un ingrediente con otra forma se modela en `blender/toppings.py`.
+- **Íconos:** la salsa es un solo render que toma el color de cada salsa, y las bolitas del desplegable se pintan con los tonos del sabor: no hay que hacer nada. Para un topping nuevo, `node scripts/iconos.mjs` crea su ícono con las mismas piezas 3D (y se le pone `icono: true`).
 - **Motor:** `src/components/armadores/helado3d.js`. Prueba: `node scripts/probar-helado3d.mjs <carpeta> [url]` (con Vite encendido).
 - **El cono** sigue siendo la foto real (`public/img/cono-ref.webp`).
 - **Respaldo:** los equipos sin WebGL2 ven la versión anterior con fotos (`escenaHelado.js`, `public/img/bolas`, `public/img/capas`). Ahí un sabor sin foto muestra "Foto pendiente".

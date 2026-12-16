@@ -93,14 +93,15 @@ export const armadores = {
     //
     // PARA AGREGAR UNA SALSA basta su color:  { id: 'salsa-maracuya', nombre: 'Maracuyá', color: '#E0A010' },
     //  - forma (opcional): figura del chorreado: 'salsa-chocolate', 'salsa-manjar' o 'salsa-frutilla'.
-    //  - icono: true solo si existe public/img/capas/icono-<id>.webp; si no, el botón muestra una gota de ese color.
+    //  El ícono del botón toma ese mismo color.
     salsas: [
-      { id: 'salsa-chocolate', nombre: 'Chocolate', color: '#43200F', icono: true },
-      { id: 'salsa-manjar', nombre: 'Manjar', color: '#C4691C', icono: true },
-      { id: 'salsa-frutilla', nombre: 'Frutilla', color: '#C4142C', icono: true },
+      { id: 'salsa-chocolate', nombre: 'Chocolate', color: '#43200F' },
+      { id: 'salsa-manjar', nombre: 'Manjar', color: '#C4691C' },
+      { id: 'salsa-frutilla', nombre: 'Frutilla', color: '#C4142C' },
     ],
     // Cada topping es una mezcla de piezas 3D. molde: los de blender/toppings.py. n: cuántas. tam: tamaño [mín, máx].
     // zona: 'cima', 'frente' o 'falda'. tinte (opcional): un color o una lista. hunde: cuánto asoma (0 a 1).
+    // icono: true si existe public/img/iconos/<id>.webp (se crean todos con `node scripts/iconos.mjs`).
     toppings: [
       {
         id: 'mostacillas', nombre: 'Mostacillas', icono: true, brillo: 0.55,

@@ -50,7 +50,7 @@ export default function Carta() {
   };
 
   return (
-    <section id="carta" aria-labelledby="titulo-carta" className="relative z-10 -mt-7 rounded-t-[2rem] bg-white pb-24 pt-8">
+    <section id="carta" aria-labelledby="titulo-carta" className="relative z-10 -mt-7 rounded-t-[2rem] bg-white pb-24 pt-8 [overflow-anchor:none]">
       <header className="px-5 text-center">
         <p className="font-frase text-2xl text-caramelo-hondo">Elige tu antojo</p>
         <h2 id="titulo-carta" className="font-titulo text-[2.1rem] leading-tight text-petroleo md:text-5xl">
@@ -87,19 +87,22 @@ export default function Carta() {
           const lista = productos.filter((p) => p.categoria === c.id);
           return (
             <section key={c.id} id={`sec-${c.id}`} aria-labelledby={`t-${c.id}`} className="scroll-mt-16 pt-10">
-              <div className="mb-4 flex items-end justify-between gap-3 border-b-2 border-dashed border-turquesa/25 pb-3">
-                <div>
-                  <p className="font-frase text-xl leading-none text-caramelo-hondo">{c.frase}</p>
-                  <h2 id={`t-${c.id}`} className="font-titulo text-[1.75rem] leading-tight text-petroleo md:text-4xl">
-                    {c.nombre}
-                  </h2>
+              {/* el helado artesanal trae su propio título */}
+              {c.id !== 'artesanal' && (
+                <div className="mb-4 flex items-end justify-between gap-3 border-b-2 border-dashed border-turquesa/25 pb-3">
+                  <div>
+                    <p className="font-frase text-xl leading-none text-caramelo-hondo">{c.frase}</p>
+                    <h2 id={`t-${c.id}`} className="font-titulo text-[1.75rem] leading-tight text-petroleo md:text-4xl">
+                      {c.nombre}
+                    </h2>
+                  </div>
+                  {!Armador && (
+                    <span className="pb-1 text-sm text-petroleo/70">
+                      {lista.length} {lista.length === 1 ? 'producto' : 'productos'}
+                    </span>
+                  )}
                 </div>
-                {!Armador && (
-                  <span className="pb-1 text-sm text-petroleo/70">
-                    {lista.length} {lista.length === 1 ? 'producto' : 'productos'}
-                  </span>
-                )}
-              </div>
+              )}
 
               {Armador ? (
                 <Armador />

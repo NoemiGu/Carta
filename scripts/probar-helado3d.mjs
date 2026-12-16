@@ -9,7 +9,6 @@ const errs = [];
 p.on('pageerror', (e) => errs.push(e.message));
 p.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/GPU stall|preloaded using link preload/.test(m.text()) && errs.push(m.text()));
 await p.goto(URL);
-await p.getByRole('button', { name: 'Desliza para ver la carta' }).click();
 await p.waitForSelector('#sec-artesanal');
 await p.evaluate(() => document.querySelector('.escena-helado').scrollIntoView({ block: 'center' }));
 await p.waitForTimeout(3200);
@@ -23,9 +22,10 @@ const tira = async (nombre, tiempos) => {
   await sharp({ create: { width: w * r.length, height: 620, channels: 3, background: '#fff' } }).composite(r.map((x, i) => ({ input: x.data, left: i * w, top: 0 }))).png().toFile(`${S}/h3-${nombre}.png`);
 };
 const ver = (n) => p.locator('button', { hasText: n }).filter({ visible: true });
-const bolitas = (n) => p.getByRole('radio', { name: new RegExp(`^${n} bolita`) }).click();
-const sabor = (n) => p.getByRole('radio', { name: n, exact: true }).filter({ visible: true }).click({ force: true });
-const extra = (n, i = 0) => p.locator('button[aria-pressed]').filter({ hasText: new RegExp(`^${n}$`) }).nth(i).click({ force: true });
+const bolitas = (n) => p.getByRole('radio', { name: new RegExp(`^${n} porci`) }).click();
+// cambia el sabor de la bolita de arriba con su desplegable
+const sabor = async (n) => { await p.getByRole('combobox').first().click(); await p.getByRole('option', { name: n, exact: true }).click(); };
+const extra = (n, i = 0) => p.locator('#art-toppings button').filter({ hasText: new RegExp(`^${n}$`) }).nth(i).click({ force: true });
 let fallos = 0;
 const espera = async (que, f, ms = 6000) => {
   const t = Date.now();
@@ -35,7 +35,8 @@ const espera = async (que, f, ms = 6000) => {
   if (!ok) fallos++;
   console.log(ok ? 'ok ' : 'MAL', que, JSON.stringify(d));
 };
-const enSalsas = (n) => p.locator('ul', { has: p.locator('img[src*="icono-salsa"]') }).locator('button', { hasText: n }).click();
+const enSalsas = (n) => p.locator('#art-salsas button', { hasText: n }).click();
+if (modo === 'celular') for (const n of ['Salsa', 'Toppings']) await p.getByRole('button', { name: new RegExp(`^${n}:`) }).click();
 await espera('empieza con 2 bolas', (d) => d.motor === 'blender' && d.bolas === '2');
 await tira('0-inicio', [0]);
 await bolitas(3);
