@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { armadores, sabores } from '../../data/carta.js';
-import { EscenaHelado as Motor } from './escenaHelado.js';
+import { EscenaHelado3D } from './helado3d.js';
 
 const { salsas, toppings } = armadores.artesanal;
 const mezcla = (rgb, otro, t) => `rgb(${rgb.map((v, i) => Math.round(v + (otro[i] - v) * t)).join(',')})`;
@@ -15,7 +15,8 @@ function colores(rgb) {
   };
 }
 
-// Escena del helado artesanal (canvas). GSAP mueve todo lo de adentro y el color del fondo.
+// Escena del helado artesanal: WebGL con los renders de Blender (helado3d.js). Si el equipo no tiene WebGL2,
+// se usa la versión anterior con fotos (escenaHelado.js). GSAP mueve todo lo de adentro y el color del fondo.
 export default function EscenaHelado({ cantidad, elegidos, salsa, extras, etiqueta }) {
   const caja = useRef(null);
   const lienzo = useRef(null);
@@ -28,10 +29,30 @@ export default function EscenaHelado({ cantidad, elegidos, salsa, extras, etique
 
   useEffect(() => {
     const reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const m = new Motor(lienzo.current, {
+    const opciones = {
       reducido,
       alCambiarFondo: (rgb, animar) => (animar ? gsap.to(caja.current, { ...colores(rgb), duration: 0.9, ease: 'power1.inOut' }) : gsap.set(caja.current, colores(rgb))),
-    });
+    };
+    let m = null;
+    let propio = null; // canvas puesto a mano si hubo que cambiar de motor
+    const crear = async () => {
+      const original = lienzo.current;
+      try {
+        m = new EscenaHelado3D(original, opciones);
+        await m.preparar(sabores, salsas, toppings);
+      } catch (e) {
+        if (!vivo) return;
+        console.warn('Helado 3D no disponible, uso las fotos:', e.message);
+        m?.destruir();
+        // un canvas que ya dio WebGL no puede dibujar en 2D: se tapa con uno limpio
+        propio = original.cloneNode();
+        propio.classList.add('absolute', 'inset-0');
+        original.after(propio);
+        const { EscenaHelado: Fotos } = await import('./escenaHelado.js');
+        m = new Fotos(propio, opciones);
+        await m.preparar(sabores, salsas, toppings);
+      }
+    };
     let vivo = true;
     let visible = false;
     const obs = new IntersectionObserver(
@@ -49,7 +70,7 @@ export default function EscenaHelado({ cantidad, elegidos, salsa, extras, etique
       { threshold: [0, 0.45] },
     );
     const ro = new ResizeObserver(() => motor.current?.redimensionar());
-    m.preparar(sabores, salsas, toppings).then(() => {
+    crear().then(() => {
       if (!vivo) return;
       motor.current = m;
       m.actualizar(estadoRef.current, { animar: false });
@@ -62,7 +83,8 @@ export default function EscenaHelado({ cantidad, elegidos, salsa, extras, etique
       vivo = false;
       obs.disconnect();
       ro.disconnect();
-      m.destruir();
+      m?.destruir();
+      propio?.remove();
       motor.current = null;
     };
   }, []);

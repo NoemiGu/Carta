@@ -1,25 +1,33 @@
 # Pendientes: fotos de los helados
 
-La escena del helado artesanal usa una foto real por sabor, sin teñir. Si un sabor nuevo no tiene foto, la escena muestra un marcador **"Foto pendiente"**.
+## Portada: copa que se arma con el scroll (Blender)
 
-## Helado artesanal: listo con las referencias del cliente (`referencias/`)
+Entra la copa vacía y al deslizar caen, en orden, el helado, las frutas y la salsa (172 cuadros renderizados en Blender). Mientras la copa no está lista, la rueda o el dedo arman la copa y la página no se mueve; el siguiente deslizamiento muestra la carta. La velocidad máxima (`TOPE`), cuánto avanza cada gesto (`POR_RUEDA`, `POR_DEDO`) y dónde se detiene (`PAUSAS`) están al inicio de `copa.js`.
 
-Todas las imágenes comparten cono, luz y ángulo, así que encajan sin cortes.
+- **Textos y frutas de fondo:** `src/components/Presentacion.jsx`. **Motor (encuadre, carga y suavizado):** `src/components/copa.js`.
+- **Escena 3D:** `blender/copa.blend` (para mirarla), `blender/copa.py` (luces, tiempos, posiciones) y `blender/ingredientes.py` (modelos).
+- **Para rehacerla** (unos 25 minutos con la tarjeta de video): `bash blender/b.sh blender/mascara.py control.png`, `blender/bola.py 1`, `blender/copa.py fondo`, `blender/copa.py decorado`, `blender/copa.py cuadros 0-171 80 100` y al final `node scripts/copa.mjs`.
+- **Prueba:** `node scripts/probar.mjs <carpeta>` (con Vite encendido).
 
-- **Bolas** (`public/img/bolas/`): ✅ los 10 sabores, recortados de la hoja de sabores. Para regenerarlas:
-  1. `node scripts/constructores/referencias.mjs recortes <carpeta>`
-  2. `node scripts/quitar-fondo.mjs <recorte> <sin-fondo.png>`
-  3. `node scripts/constructores/bolas.mjs bola <id> <sin-fondo.png>`
-- **Cono** (`public/img/cono-ref.webp`), **salsas** y **toppings** (`public/img/capas/`): ✅ se generan con `node scripts/constructores/referencias.mjs cono-y-capas`. Las salsas y los toppings vienen del cliente como capas aisladas, con fondo transparente y alineadas con "helado 1 bolita.png". El script las recorta y escribe sus posiciones en `scripts/constructores/escena-ref.json`.
-  - Salsas: "salsa chocolate.png" → Chocolate, "salsa caramelo.png" → Manjar, "salsa frambuesa.png" → Frutilla.
-  - Toppings: "toppings 1.png" → Nueces, "toppings 2.png" → Mostacillas, "toppings 3.png" → Chocolate blanco y frambuesa.
-  - Para agregar una capa nueva: dejarla igual (1752×2336, transparente, sobre la misma bola) y sumarla a la lista `capas` del script.
+## Helado artesanal: hecho en Blender
+
+La escena usa renders de Blender pintados en la web. **Un sabor o una salsa nueva no necesita foto, solo un color.**
+
+- **Sabor nuevo:** una línea en `sabores` (`src/data/carta.js`), por ejemplo
+  `{ id: 'menta', nombre: 'Menta', color: '#A9DCC3', trozos: { color: '#3A2016', cantidad: 0.7 } },`
+- **Salsa nueva:** una línea en `armadores.artesanal.salsas`, por ejemplo
+  `{ id: 'salsa-maracuya', nombre: 'Maracuyá', color: '#E8A510' },`
+- **Topping nuevo:** combinar los moldes 3D que ya existen (almendra, nuez, mostacilla, rizo, frambuesa, pistacho, galleta, lasca...) con cantidad, tamaño y color. Un ingrediente con otra forma se modela en `blender/toppings.py`.
+- **Motor:** `src/components/armadores/helado3d.js`. Prueba: `node scripts/probar-helado3d.mjs <carpeta> [url]` (con Vite encendido).
+- **El cono** sigue siendo la foto real (`public/img/cono-ref.webp`).
+- **Respaldo:** los equipos sin WebGL2 ven la versión anterior con fotos (`escenaHelado.js`, `public/img/bolas`, `public/img/capas`). Ahí un sabor sin foto muestra "Foto pendiente".
+
+Para rehacer los renders (solo si cambia la forma), en este orden: `bash blender/b.sh blender/mascara.py control.png`, `blender/bola.py 256`, `blender/exporta.py control.png`, `blender/salsas.py`, `blender/toppings.py` y al final `node scripts/helado3d.mjs`.
 
 ### Falta (por confirmar con el cliente)
 
 - **Crema y barquillo** se sacaron de los toppings porque no hay una foto de referencia de ellos. Para volver a ponerlos se necesita una foto de "helado 1 bolita" con crema o barquillo encima, con el mismo encuadre. El script la separa sola.
 - **Nombres y precios de los toppings.** Están puestos según las fotos: "Nueces" y "Chocolate blanco y frambuesa".
-- **Sabor nuevo:** generar su bola con la hoja de sabores como referencia (misma luz y ángulo) y poner `foto: 'bolas/<id>'` en `src/data/carta.js`.
 
 ## Helado soft: listo con las fotos del cliente
 

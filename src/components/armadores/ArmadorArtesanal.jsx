@@ -2,18 +2,21 @@ import { useState } from 'react';
 import { motion } from 'motion/react';
 import { Check } from 'lucide-react';
 import { armadores, sabores, formatoPrecio, enLista } from '../../data/carta.js';
+import { esferaCss } from '../../data/helado.js';
 import BotonPedido from './BotonPedido.jsx';
 import EscenaHelado from './EscenaHelado.jsx';
 const { tamanos, salsas, toppings } = armadores.artesanal;
 const sabor = (id) => sabores.find((s) => s.id === id);
 
-// Ícono de cada salsa y topping: la foto real de la capa que cae sobre el helado (public/img/capas).
-function IconoExtra({ id }) {
-  return <img src={`/img/capas/icono-${id}.webp`} alt="" width="48" height="48" loading="lazy" decoding="async" className="size-full rounded-full object-cover" />;
+// Ícono de cada salsa y topping: su foto (public/img/capas). Uno nuevo sin foto muestra una gota de su color.
+function IconoExtra({ extra }) {
+  const c = extra.color ?? '#C9A377';
+  if (!extra.icono) return <span className="size-full rounded-full" style={{ background: `radial-gradient(circle at 34% 26%, #fff 0 5%, transparent 13%), radial-gradient(circle at 40% 35%, ${c}, color-mix(in srgb, ${c} 62%, #000))` }} />;
+  return <img src={`/img/capas/icono-${extra.id}.webp`} alt="" width="48" height="48" loading="lazy" decoding="async" className="size-full rounded-full object-cover" />;
 }
 
 // Helado artesanal: el cono al centro; a la izquierda las bolitas (cantidad y sabor de cada una),
-// a la derecha salsas y toppings. Todo lo que se elige aparece en el cono (EscenaHelado: canvas + GSAP).
+// a la derecha salsas y toppings. Todo lo que se elige aparece en el cono (EscenaHelado: renders de Blender en WebGL + GSAP).
 export default function ArmadorArtesanal() {
   const [cantidad, setCantidad] = useState(2);
   const [elegidos, setElegidos] = useState(['pistacho', 'frutilla', 'manjar-nuez']);
@@ -55,7 +58,7 @@ export default function ArmadorArtesanal() {
                 onClick={() => elegirSabor(s.id)}
                 className={`flex min-h-12 w-full items-center gap-2 rounded-full py-1.5 pl-1.5 pr-3 text-left text-sm font-semibold transition-colors ${sel ? 'bg-petroleo text-white' : 'bg-white text-petroleo ring-1 ring-petroleo/10'}`}
               >
-                <span className="size-7 shrink-0 rounded-full ring-2 ring-white" style={{ background: `radial-gradient(circle at 35% 30%, ${s.tono[2]}, ${s.tono[1]} 55%, ${s.tono[0]})` }} />
+                <span className="size-7 shrink-0 rounded-full ring-2 ring-white" style={{ background: esferaCss(s) }} />
                 <span className="min-w-0 leading-tight">{s.nombre}</span>
               </button>
             </li>
@@ -104,7 +107,7 @@ export default function ArmadorArtesanal() {
                     onClick={() => setActiva(i)}
                     className={`flex min-h-[4.25rem] w-full flex-col items-center justify-center gap-0.5 rounded-2xl p-1 text-center transition-colors md:w-full md:flex-row md:gap-2.5 md:p-1.5 md:text-left ${sel ? 'bg-white ring-2 ring-turquesa-hondo' : 'ring-1 ring-transparent'}`}
                   >
-                    <span className="size-8 shrink-0 rounded-full ring-2 ring-white shadow-sm" style={{ background: `radial-gradient(circle at 35% 30%, ${s.tono[2]}, ${s.tono[1]} 55%, ${s.tono[0]})` }} />
+                    <span className="size-8 shrink-0 rounded-full ring-2 ring-white shadow-sm" style={{ background: esferaCss(s) }} />
                     <span className="w-full text-[0.75rem] font-semibold leading-tight text-petroleo [overflow-wrap:anywhere] [hyphens:auto] md:text-sm" lang="es">
                       <span className="sr-only">Bolita {i + 1}: </span>
                       {s.nombre}
@@ -117,7 +120,7 @@ export default function ArmadorArtesanal() {
           <div className="hidden md:mt-3 md:block">{elegirSaborUI}</div>
         </div>
 
-        {/* Centro: el helado (canvas con GSAP) */}
+        {/* Centro: el helado (WebGL con GSAP) */}
         {/* en el celular la escena queda a la vista mientras se recorren las opciones */}
         <div className="sticky top-[4.75rem] min-w-0 self-start md:static">
           <EscenaHelado cantidad={cantidad} elegidos={elegidos} salsa={salsa} extras={extras} etiqueta={`Tu helado: ${pedido}`} />
@@ -132,7 +135,7 @@ export default function ArmadorArtesanal() {
                 <li key={s.id}>
                   <button type="button" aria-pressed={sel} onClick={() => setSalsa(sel ? null : s.id)} className="group flex min-h-[4.75rem] w-full flex-col items-center gap-1">
                     <span className={`relative grid size-12 place-items-center rounded-full bg-white transition-shadow ${sel ? 'ring-[3px] ring-turquesa-hondo' : 'ring-1 ring-petroleo/10'}`}>
-                      <IconoExtra id={s.id} />
+                      <IconoExtra extra={s} />
                       {sel && (
                         <span className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-turquesa-hondo text-white">
                           <Check size={12} strokeWidth={3.5} aria-hidden="true" />
@@ -153,7 +156,7 @@ export default function ArmadorArtesanal() {
                 <li key={t.id}>
                   <button type="button" aria-pressed={sel} onClick={() => alternarExtra(t.id)} className="flex min-h-[4.75rem] w-full flex-col items-center gap-1">
                     <span className={`relative grid size-12 place-items-center rounded-full bg-white transition-shadow ${sel ? 'ring-[3px] ring-turquesa-hondo' : 'ring-1 ring-petroleo/10'}`}>
-                      <IconoExtra id={t.id} />
+                      <IconoExtra extra={t} />
                       {sel && (
                         <span className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-turquesa-hondo text-white">
                           <Check size={12} strokeWidth={3.5} aria-hidden="true" />

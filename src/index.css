@@ -2,15 +2,17 @@
 
 /* Paleta DelaCrem, tomada de la foto del hero (turquesa + caramelo + pistacho + chocolate + frambuesa).
    turquesa / turquesa-claro: marca (círculo y cuchara del logo).
-   laguna: fondo de la presentación (el turquesa profundo de la foto).
+   copa: turquesa de la portada (renders de la copa).
    turquesa-hondo, caramelo-hondo, frambuesa: textos y botones con contraste AA sobre blanco. */
+/* Pantallas anchas: la portada pone los textos a la izquierda y la copa a la derecha (igual que ANCHO en copa.js). */
+@custom-variant ancho (@media (min-aspect-ratio: 21/20) and (min-width: 600px));
+
 @theme {
   --color-turquesa: #5497AA;
   --color-turquesa-claro: #64B4C6;
   --color-turquesa-suave: #E3F2F4;
   --color-turquesa-hondo: #2F6E80;
-  --color-laguna: #3A7173;
-  --color-laguna-hondo: #23494B;
+  --color-copa: #1B6F6A;
   --color-petroleo: #16353D;
   --color-petroleo-2: #2B4E57;
   --color-caramelo: #C2860B;
@@ -39,6 +41,27 @@
   :focus-visible { outline: 3px solid var(--color-turquesa-hondo); outline-offset: 3px; }
 }
 
+/* Portada: la copa que se arma con el scroll */
+.copa-escenario { background: radial-gradient(90% 70% at 55% 62%, #22857C, #125F5A 70%, #0B4F4B); }
+.copa-sombra { background: linear-gradient(to bottom, rgb(2 58 56 / 0.5), transparent 30%); }
+.copa-grano { pointer-events: none; opacity: 0.07; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 1.6 0 0 0 -.3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.copa-lienzo { transform-origin: 0 0; transition: opacity 0.45s ease-out; }
+.copa-apoyo { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgb(2 45 43 / 0.5), transparent); }
+.copa-flota { animation: copa-flota 8s ease-in-out infinite alternate; }
+@keyframes copa-flota { from { transform: translateY(-5px) rotate(-5deg); } to { transform: translateY(5px) rotate(6deg); } }
+.copa-aviso { font-size: clamp(1rem, min(2.3svh, 4.6vw), 1.75rem); line-height: 1.3; text-shadow: 0 2px 12px rgb(2 50 48 / 0.5); }
+.copa-textos { text-shadow: 0 2px 14px rgb(2 50 48 / 0.35); }
+.copa-rubro { font-size: clamp(0.72rem, 3.3vw, 1.15rem); line-height: 1.55; letter-spacing: 0.14em; }
+.copa-logo { margin-top: 0.12em; font-size: clamp(2.4rem, min(14.5vw, 8.4svh), 6.5rem); }
+.copa-frase { margin-top: 0.25em; font-size: clamp(1.35rem, min(6.9vw, 4svh), 3rem); line-height: 1.02; }
+@variant ancho {
+  .copa-sombra { background: linear-gradient(to bottom, rgb(2 58 56 / 0.12), transparent 40%), linear-gradient(to right, rgb(2 62 60 / 0.36), transparent 52%); }
+  .copa-rubro { font-size: clamp(0.7rem, min(1.55vw, 2.7svh), 1.9rem); }
+  .copa-logo { font-size: clamp(2.6rem, min(7.5vw, 16svh), 12rem); }
+  .copa-frase { font-size: clamp(1.3rem, min(3.5vw, 6.4svh), 4.6rem); }
+}
+@media (prefers-reduced-motion: reduce) { .copa-flota { animation: none; } }
+
 /* Skeleton reutilizable */
 .skeleton {
   background: linear-gradient(100deg, #EEF1F1 30%, #F8FAFA 50%, #EEF1F1 70%);
@@ -51,9 +74,4 @@
   background-size: 300% 100%;
   animation: skeleton 1.3s ease-in-out infinite;
 }
-.skeleton-laguna {
-  background: linear-gradient(100deg, #437C7E 30%, #5A9496 50%, #437C7E 70%);
-  background-size: 300% 100%;
-  animation: skeleton 1.3s ease-in-out infinite;
-}
-@media (prefers-reduced-motion: reduce) { .skeleton, .skeleton-oscuro, .skeleton-laguna { animation-duration: 3s; } }
+@media (prefers-reduced-motion: reduce) { .skeleton, .skeleton-oscuro { animation-duration: 3s; } }

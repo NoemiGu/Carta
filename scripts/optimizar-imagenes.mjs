@@ -16,7 +16,7 @@ mkdirSync(OUT, { recursive: true });
 mkdirSync(TMP, { recursive: true });
 
 export const fotos = [
-  // La presentación (helado con caramelo) se prepara aparte: ver scripts/hero/.
+  // La presentación (helado con caramelo) se prepara aparte: ver blender/copa.py y scripts/copa.mjs.
 
   // Tarjetas de productos (recortes de las fotos reales del local)
   { src: '234117', crop: { left: 95, top: 285, width: 450, height: 438 }, out: 'p-helado-soft', widths: [480] },

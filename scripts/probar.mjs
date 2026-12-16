@@ -12,26 +12,21 @@ const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gp
 let fallas = 0;
 const ok = (cond, msg) => { console.log(`${cond ? '✔' : '✘'} ${msg}`); if (!cond) fallas++; };
 
-const fps = (page, ms = 3000) => page.evaluate((ms) => new Promise((res) => {
-  let n = 0; const t0 = performance.now();
-  const f = () => { n++; performance.now() - t0 < ms ? requestAnimationFrame(f) : res(Math.round((n * 1000) / (performance.now() - t0))); };
-  requestAnimationFrame(f);
-}), ms);
 
-const estado = (page) => page.evaluate(() => {
-  const t = (s) => { const e = document.querySelector(s); return e ? getComputedStyle(e).transform : ''; };
-  const c = document.querySelector('canvas.hero-salsa');
-  return {
-    vertido: c ? parseFloat(c.dataset.vertido ?? '-1') : -1, // 0 = sin salsa, 1 = toda la salsa
-    t: c?.dataset.t,
-    flota: t('.flota'),
-  };
-});
-// Huella de los píxeles de la salsa (para saber si se mueve)
-const huella = async (page) => {
-  const b = await page.screenshot({ clip: { x: 150, y: 180, width: 120, height: 420 } });
-  let h = 0; for (let i = 0; i < b.length; i += 7) h = (h * 31 + b[i]) >>> 0; return h;
+// Portada: cuadro de la copa que se ve (0 = copa vacía, 171 = copa lista con salsa)
+const ULTIMO = 171;
+const cuadro = (page) => page.evaluate(() => Number(document.querySelector('.copa-lienzo').dataset.cuadro ?? -1));
+const PAUSAS = [0, 24, 38, 51, 73, 116, ULTIMO];
+const reposo = (page) => page.waitForFunction(() => document.querySelector('.copa-escenario').dataset.reposo === 'true', null, { timeout: 15000 });
+// un deslizamiento real con el dedo: px hacia arriba (positivos bajan) en ms
+const dedo = async (page, cdp, px, ms = 200) => {
+  const pasos = Math.max(3, Math.round(ms / 16)); const y0 = px > 0 ? 740 : 120; const punto = (y) => [{ x: 195, y }];
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: punto(y0) });
+  for (let i = 1; i <= pasos; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: punto(y0 - (px * i) / pasos) }); await page.waitForTimeout(ms / pasos); }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 };
+const armar = async (page, cdp, hasta = ULTIMO) => { for (let i = 0; i < 12 && (await cuadro(page)) < hasta; i++) { await dedo(page, cdp, 300); await page.waitForTimeout(200); await reposo(page); } };
+const cargada = (page, n) => page.waitForFunction((n) => Number(document.querySelector('.copa-escenario')?.dataset.cargados) >= n, n, { timeout: 60000 });
 
 for (const modo of ['no-preference', 'reduce']) {
   const tag = modo === 'reduce' ? 'reducido' : 'normal';
@@ -45,60 +40,45 @@ for (const modo of ['no-preference', 'reduce']) {
 
   await page.goto(URL);
   await page.screenshot({ path: `${OUT}/${tag}-0-carga.png` });
-  await page.waitForSelector('canvas.hero-salsa[data-vertido]', { state: 'attached' });
+  await page.waitForSelector('.copa-lienzo[data-cuadro]', { state: 'attached' });
 
   if (modo === 'reduce') {
-    await page.waitForTimeout(1500);
-    const m1 = await estado(page); await page.waitForTimeout(1500); const m2 = await estado(page);
+    await page.waitForTimeout(1200);
     await page.screenshot({ path: `${OUT}/${tag}-1-hero.png` });
-    const h1 = await huella(page); await page.waitForTimeout(800); const h2 = await huella(page);
-    ok(m1.vertido === 1 && h1 === h2 && m1.flota === m2.flota, `[${tag}] foto con su salsa, quieta (sin vertido ni movimiento)`);
-    ok(!(await page.getByRole('button', { name: /animación/ }).count()), `[${tag}] sin botón de pausa`);
+    const alto = await page.evaluate(() => document.querySelector('section').offsetHeight / innerHeight);
+    ok((await cuadro(page)) === ULTIMO && alto < 1.05, `[${tag}] copa terminada y quieta, sin scroll extra`);
   } else {
-    await page.waitForTimeout(300);
-    const m0 = await estado(page);
-    await page.screenshot({ path: `${OUT}/${tag}-1-sin-salsa.png` });
-    ok(m0.vertido === 0, `[${tag}] el helado aparece primero sin salsa (vertido ${m0.vertido}, t ${m0.t})`);
-    await page.waitForTimeout(2600);
-    const m1 = await estado(page);
-    await page.screenshot({ path: `${OUT}/${tag}-2-cayendo.png` });
-    ok(m1.vertido > 0.15 && m1.vertido < 0.95, `[${tag}] la salsa va cayendo (${Math.round(m1.vertido * 100)}%)`);
-    const cdp = await ctx.newCDPSession(page);
-    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-    const f1 = await fps(page, 2500);
+    ok((await cuadro(page)) === 0, `[${tag}] al entrar, la copa está vacía`);
+    await cargada(page, ULTIMO + 1);
+    const cdp = await ctx.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    await page.evaluate(() => {
+      const c = document.querySelector('.copa-lienzo'); const r = (window.__r = { vistos: new Set([0]), salto: 0, n: 0, t0: performance.now() }); let antes = 0;
+      const f = () => { const q = Number(c.dataset.cuadro); r.vistos.add(q); r.salto = Math.max(r.salto, Math.abs(q - antes)); antes = q; r.n++; if (!r.fin) requestAnimationFrame(f); }; f();
+    });
+    const paradas = [0]; const t0 = Date.now();
+    for (let i = 0; i < 12 && paradas.at(-1) < ULTIMO; i++) {
+      await dedo(page, cdp, 600, 50); await page.waitForTimeout(250); await reposo(page); paradas.push(await cuadro(page)); // lo más rápido posible
+      await page.screenshot({ path: `${OUT}/${tag}-2-parada-${paradas.at(-1)}.png` });
+    }
+    const r = await page.evaluate(() => { const r = window.__r; r.fin = true; return { fps: Math.round((r.n * 1000) / (performance.now() - r.t0)), distintos: r.vistos.size, salto: r.salto }; });
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
-    ok(f1 >= 40, `[${tag}] fluidez del vertido con CPU 4x más lenta: ${f1} fps`);
-    await page.waitForFunction(() => document.querySelector('canvas.hero-salsa').dataset.vertido === '1.000', null, { timeout: 20000 });
-    const m2 = await estado(page);
-    await page.screenshot({ path: `${OUT}/${tag}-3-con-salsa.png` });
-    ok(m2.vertido === 1, `[${tag}] la salsa terminó de cubrir el helado`);
-    await page.waitForTimeout(900);
-    const m3 = await estado(page);
-    const h1 = await huella(page); await page.waitForTimeout(250); const h2 = await huella(page);
-    ok(h1 !== h2, `[${tag}] después, el caramelo sigue fluyendo y el chorro se mece`);
-    ok(!(await page.locator('.flota').count()), `[${tag}] sin frambuesas borrosas de fondo`);
-    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-    const f2 = await fps(page, 2500);
-    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
-    ok(f2 >= 40, `[${tag}] fluidez del caramelo con CPU 4x más lenta: ${f2} fps`);
-    const pausa = page.getByRole('button', { name: 'Pausar animación' });
-    const pb = await pausa.boundingBox();
-    ok(pb.width >= 44 && pb.height >= 44, `[${tag}] botón de pausa ${pb.width}×${pb.height} px`);
-    await pausa.tap();
-    await page.waitForTimeout(100);
-    const a = await estado(page); const ha = await huella(page); await page.waitForTimeout(700); const b = await estado(page); const hb = await huella(page);
-    ok(a.t === b.t && ha === hb && a.flota === b.flota, `[${tag}] el botón pausa el movimiento`);
-    await page.getByRole('button', { name: 'Reanudar animación' }).tap();
+    ok(paradas.at(-1) === ULTIMO && paradas.length >= 4 && paradas.every((q) => PAUSAS.includes(q)), `[${tag}] con deslizamientos muy rápidos nadie se salta la copa, y nunca queda algo en el aire (paradas ${paradas.join(', ')})`);
+    ok(r.fps >= 40 && r.distintos >= 150 && r.salto <= 4, `[${tag}] con CPU 4x más lenta: ${r.fps} fps, ${r.distintos} de 172 cuadros vistos, salto máximo ${r.salto}`);
+    ok((await page.evaluate(() => scrollY)) === 0, `[${tag}] la página no se mueve mientras se arma`);
+    await dedo(page, cdp, -300); await page.waitForTimeout(250); await reposo(page);
+    ok((await cuadro(page)) < ULTIMO, `[${tag}] al deslizar hacia arriba, la copa vuelve atrás (cuadro ${await cuadro(page)})`);
+    await armar(page, cdp); await dedo(page, cdp, 500, 120); await page.waitForTimeout(1200);
+    ok((await page.evaluate(() => scrollY)) > 150, `[${tag}] con la copa lista, el siguiente deslizamiento baja a la carta`);
+    await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(300);
   }
 
-  const cue = page.getByRole('button', { name: 'Desliza para ver la carta' });
-  const box = await cue.boundingBox();
-  ok(box.height >= 44 && box.y + box.height <= 844, `[${tag}] "Desliza para ver la carta" visible, ${box.width.toFixed(0)}×${box.height.toFixed(0)} px`);
+  const box = await page.getByText('Desliza para ver la carta').boundingBox();
+  ok(box.y + box.height <= 844 && !(await page.locator('section[aria-label="Presentación"] button').count()), `[${tag}] "Desliza para ver la carta" visible y solo como texto`);
   ok(!(await page.locator('[role="marquee"]').count()), `[${tag}] sin cinta en movimiento`);
 
   // Carta
-  await cue.tap();
-  await page.waitForTimeout(1200);
+  await page.evaluate(() => document.getElementById('carta').scrollIntoView());
+  await page.waitForTimeout(500);
   await page.screenshot({ path: `${OUT}/${tag}-5-carta.png` });
   const fondo = await page.evaluate(() => getComputedStyle(document.getElementById('carta')).backgroundColor);
   ok(fondo === 'rgb(255, 255, 255)', `[${tag}] "Nuestra carta" con fondo blanco`);
@@ -219,8 +199,17 @@ for (const w of [360, 390, 430]) {
 const ctx = await browser.newContext({ viewport: { width: 1366, height: 800 } });
 const page = await ctx.newPage();
 await page.goto(URL);
-await page.waitForTimeout(8500);
-await page.screenshot({ path: `${OUT}/escritorio.png` });
+await cargada(page, ULTIMO + 1);
+await page.waitForTimeout(800); await page.mouse.move(900, 400);
+const giros = [0];
+for (let i = 0; i < 12 && giros.at(-1) < ULTIMO; i++) {
+  await page.screenshot({ path: `${OUT}/escritorio-portada-${giros.at(-1)}.png` });
+  await page.mouse.wheel(0, 100); await page.waitForTimeout(250); await reposo(page); giros.push(await cuadro(page));
+}
+await page.screenshot({ path: `${OUT}/escritorio-portada-${giros.at(-1)}.png` });
+ok(giros.join() === PAUSAS.join(), `[PC] cada giro de la rueda deja caer un ingrediente completo (${giros.join(', ')})`);
+await page.waitForTimeout(300); await page.mouse.wheel(0, 100); await page.waitForTimeout(1800);
+ok(await page.evaluate(() => Math.abs(document.getElementById('carta').getBoundingClientRect().top) < 5), '[PC] con la copa lista, el siguiente giro lleva a la carta');
 for (const sec of ['soft', 'artesanal', 'waffles', 'copas']) {
   await page.evaluate((id) => document.getElementById(`sec-${id}`).scrollIntoView(), sec);
   await page.waitForTimeout(1200);

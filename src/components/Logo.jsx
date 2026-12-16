@@ -18,9 +18,9 @@ export function Cuchara({ className = '', color = 'var(--color-turquesa-claro)',
   );
 }
 
-// cuchara="claro": sobre fondos turquesa, la cuchara se aclara para seguir viéndose.
+// Sobre fondos turquesa la cuchara cambia de tono para seguir viéndose: "claro" (celeste) o "crema".
 export default function Logo({ className = '', cuchara }) {
-  const tonos = cuchara === 'claro' ? { color: '#B5ECF3', fin: '#7CCAD8' } : {};
+  const tonos = { claro: { color: '#B5ECF3', fin: '#7CCAD8' }, crema: { color: '#FFFDF8', fin: '#E9DFCB' } }[cuchara] ?? {};
   return (
     <span className={`inline-flex items-baseline font-titulo leading-none tracking-[-0.01em] ${className}`} role="img" aria-label="DelaCrem">
       <span aria-hidden="true">De</span>
