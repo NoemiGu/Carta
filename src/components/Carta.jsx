@@ -4,10 +4,11 @@ import { categorias, productos } from '../data/carta.js';
 import TarjetaProducto from './TarjetaProducto.jsx';
 import ArmadorSoft from './armadores/ArmadorSoft.jsx';
 import ArmadorArtesanal from './armadores/ArmadorArtesanal.jsx';
+import ArmadorCafe from './armadores/ArmadorCafe.jsx';
 import ArmadorWaffle from './armadores/ArmadorWaffle.jsx';
 import { useReduceMovimiento } from '../hooks/useReduceMovimiento.js';
 
-const ARMADORES = { soft: ArmadorSoft, artesanal: ArmadorArtesanal, waffles: ArmadorWaffle };
+const ARMADORES = { soft: ArmadorSoft, artesanal: ArmadorArtesanal, cafes: ArmadorCafe, waffles: ArmadorWaffle };
 
 // Carta: barra fija de secciones (lleva directo a cada una), armadores (soft, artesanal, waffle) y productos fijos.
 export default function Carta() {
@@ -87,8 +88,8 @@ export default function Carta() {
           const lista = productos.filter((p) => p.categoria === c.id);
           return (
             <section key={c.id} id={`sec-${c.id}`} aria-labelledby={`t-${c.id}`} className="scroll-mt-16 pt-10">
-              {/* el helado artesanal trae su propio título */}
-              {c.id !== 'artesanal' && (
+              {/* el helado artesanal y los cafés traen su propio título */}
+              {!['artesanal', 'cafes'].includes(c.id) && (
                 <div className="mb-4 flex items-end justify-between gap-3 border-b-2 border-dashed border-turquesa/25 pb-3">
                   <div>
                     <p className="font-frase text-xl leading-none text-caramelo-hondo">{c.frase}</p>
@@ -96,20 +97,15 @@ export default function Carta() {
                       {c.nombre}
                     </h2>
                   </div>
-                  {!Armador && (
-                    <span className="pb-1 text-sm text-petroleo/70">
-                      {lista.length} {lista.length === 1 ? 'producto' : 'productos'}
-                    </span>
-                  )}
                 </div>
               )}
 
               {Armador ? (
                 <Armador />
               ) : (
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+                <div className="grid gap-4 sm:grid-cols-3 sm:gap-5 lg:gap-7">
                   {lista.map((p, i) => (
-                    <TarjetaProducto key={p.id} producto={p} indice={i} />
+                    <TarjetaProducto key={p.id} producto={p} formato={c.formato} indice={i} />
                   ))}
                 </div>
               )}

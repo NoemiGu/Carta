@@ -161,7 +161,7 @@ export default function ArmadorArtesanal() {
                   type="button"
                   role="radio"
                   aria-checked={sel}
-                  aria-label={`${porciones(t.bolas)}, ${formatoPrecio(t.precio)}`}
+                  aria-label={`${porciones(t.bolas)}, ${formatoPrecio(t.precio)} pesos`}
                   onClick={() => setCantidad(t.bolas)}
                   className={`relative min-h-11 cursor-pointer rounded-full text-lg font-bold leading-none transition-colors lg:min-h-12 ${sel ? 'text-white' : 'bg-white text-petroleo ring-1 ring-petroleo/25 hover:ring-petroleo/50'}`}
                 >
@@ -194,7 +194,7 @@ export default function ArmadorArtesanal() {
       <div className="relative mt-5 md:mt-8 md:flex md:items-center md:justify-center md:gap-8">
         <p className="hidden items-baseline gap-3 md:flex">
           <span className="font-frase text-4xl font-bold text-copa-hondo">Tu helado personalizado</span>
-          <span className="text-2xl font-semibold tabular-nums text-petroleo/75">{formatoPrecio(precio)}</span>
+          <span className="text-lg text-petroleo/75">{formatoPrecio(precio)}<span className="sr-only"> pesos</span></span>
         </p>
         <motion.button
           type="button"
@@ -204,7 +204,7 @@ export default function ArmadorArtesanal() {
         >
           <MessageCircle size={24} aria-hidden="true" className="shrink-0" />
           Pedir {porciones(cantidad)}
-          <span className="ml-auto tabular-nums md:hidden">{formatoPrecio(precio)}</span>
+          <span className="text-base font-normal md:hidden">{formatoPrecio(precio)}<span className="sr-only"> pesos</span></span>
         </motion.button>
       </div>
       <p className="relative mt-2.5 text-center text-sm text-petroleo/75">

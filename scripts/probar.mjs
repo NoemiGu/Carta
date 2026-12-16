@@ -83,7 +83,7 @@ for (const modo of ['no-preference', 'reduce']) {
   const fondo = await page.evaluate(() => getComputedStyle(document.getElementById('carta')).backgroundColor);
   ok(fondo === 'rgb(255, 255, 255)', `[${tag}] "Nuestra carta" con fondo blanco`);
   const secciones = await page.locator('#carta h2[id^="t-"]').allInnerTexts();
-  ok(secciones.join('|') === 'Helado soft|Helado artesanal|Arma tu waffle|Copas y batidos|Tortas y pastelería|Bebidas', `[${tag}] secciones: ${secciones.join(', ')}`);
+  ok(secciones.join('|') === 'Helado soft|Helado artesanal|Cafés|Arma tu waffle|Batidos|Donas|Tortas', `[${tag}] secciones: ${secciones.join(', ')}`);
 
   // Sin la cuadrícula de fotos: solo la barra de secciones, que lleva directo a cada una
   ok(!(await page.getByRole('navigation', { name: 'Ir directo a' }).count()), `[${tag}] sin cuadrícula de fotos de accesos`);
@@ -170,6 +170,23 @@ for (const modo of ['no-preference', 'reduce']) {
   await page.getByRole('button', { name: /^Pedir waffle/ }).tap();
   ok((await wa()).includes('1 waffle en cono con plátano, helado, salsa de chocolate y mostacillas'), `[${tag}] waffle: pedido "${(await wa()).split(': ')[1]}"`);
 
+  // Cafés: la mesa gira y trae al frente la taza elegida
+  await page.evaluate(() => document.getElementById('sec-cafes').scrollIntoView());
+  const mesa = page.locator('#sec-cafes canvas');
+  await page.waitForFunction((n) => +document.querySelector('#sec-cafes canvas').dataset.cargados >= n, tag === 'reducido' ? 5 : 320, { timeout: 30000 });
+  const quieta = (c) => page.waitForFunction((c) => { const d = document.querySelector('#sec-cafes canvas').dataset; return d.girando === 'no' && +d.cuadro === c; }, c, { timeout: 5000 }).then(() => true, () => false);
+  const datosCafe = () => page.locator('#sec-cafes').evaluate((e) => ({ sel: e.querySelector('[role=radio][aria-checked=true]').textContent.trim(), h: [...e.querySelectorAll('h3')].at(-1).textContent }));
+  ok(await quieta(128) && (await datosCafe()).h === 'Café caramelo', `[${tag}] cafés: parte con caramelo al frente`);
+  await page.screenshot({ path: `${OUT}/${tag}-9-cafes.png` });
+  for (const [n, h, c] of [['Vainilla', 'Café vainilla', 256], ['Clásico', 'Café clásico', 0], ['Mocaccino', 'Mocaccino', 64], ['Avellana', 'Café avellana', 192]]) {
+    await page.locator('#sec-cafes').getByRole('radio', { name: n }).tap(); const bien = await quieta(c); await page.waitForTimeout(500);
+    ok(bien && (await datosCafe()).h === h, `[${tag}] cafés: ${n} trae su taza, nombre y descripción (cuadro ${await mesa.getAttribute('data-cuadro')})`);
+  }
+  for (const n of ['Clásico', 'Vainilla', 'Mocaccino', 'Caramelo']) { await page.locator('#sec-cafes').getByRole('radio', { name: n }).tap({ force: true }); await page.waitForTimeout(120); }
+  ok(await quieta(128) && (await datosCafe()).sel === 'Caramelo', `[${tag}] cafés: con toques muy seguidos queda el último elegido`);
+  await page.getByRole('button', { name: 'Café siguiente' }).tap(); ok(await quieta(192), `[${tag}] cafés: la flecha pasa al siguiente`); await page.waitForTimeout(400);
+  await page.getByRole('button', { name: /^Pedir café avellana/ }).tap(); ok((await wa()).includes('1 café avellana.'), `[${tag}] cafés: pedido "${(await wa()).split(': ')[1]}"`);
+
   // Botones táctiles de 44 px o más
   const chicos = await page.locator('#carta button').evaluateAll((bs) => bs.filter((b) => b.offsetParent).map((b) => b.getBoundingClientRect()).filter((r) => r.height < 44 || r.width < 44).length);
   ok(chicos === 0, `[${tag}] todos los botones de la carta miden 44 px o más (${chicos} chicos)`);
@@ -183,20 +200,20 @@ for (const modo of ['no-preference', 'reduce']) {
     const ultimo = cuerpo.lastElementChild;
     return {
       img: !!a.querySelector('img')?.naturalWidth, nombre: a.querySelector('h3')?.textContent, desc: !!cuerpo.querySelector('p')?.textContent,
-      precioUltimo: /precio|\$/.test(ultimo.textContent) && ultimo.getBoundingClientRect().top > a.querySelector('h3').getBoundingClientRect().top,
-      precioPx: parseFloat(getComputedStyle(ultimo).fontSize), nombrePx: parseFloat(getComputedStyle(a.querySelector('h3')).fontSize),
+      precioPegado: /(^|[^$])(\d{1,3}(\.\d{3})*( pesos)?|Precio a consultar)$/.test(ultimo.textContent) && !ultimo.textContent.includes('$') && ultimo.lastElementChild?.hasAttribute('data-precio'),
+      precioPx: parseFloat(getComputedStyle(a.querySelector('[data-precio]')).fontSize), nombrePx: parseFloat(getComputedStyle(a.querySelector('h3')).fontSize),
     };
   }));
   ok(tarjetas.every((t) => t.img && t.nombre && t.desc), `[${tag}] ${tarjetas.length} productos fijos, todos con foto, nombre y descripción`);
-  ok(tarjetas.every((t) => t.precioUltimo && t.precioPx >= 12 && t.precioPx < t.nombrePx), `[${tag}] el precio va al final de cada tarjeta, debajo de todo`);
+  ok(tarjetas.every((t) => t.precioPegado && t.precioPx >= 12 && t.precioPx < t.nombrePx), `[${tag}] el precio va discreto y sin $, pegado al final de la descripción`);
   ok(!(await page.locator('#carta .skeleton').count()), `[${tag}] sin skeleton pegado`);
 
   // Navegación fija
-  await page.getByRole('navigation', { name: 'Secciones de la carta' }).getByRole('button', { name: 'Bebidas' }).tap();
+  await page.getByRole('navigation', { name: 'Secciones de la carta' }).getByRole('button', { name: 'Tortas' }).tap();
   await page.waitForTimeout(1300);
-  const visible = await page.evaluate(() => { const r = document.getElementById('sec-bebidas').getBoundingClientRect(); return r.top < 200 && r.bottom > 0; });
-  ok(visible, `[${tag}] el botón "Bebidas" lleva a su sección`);
-  await page.screenshot({ path: `${OUT}/${tag}-10-bebidas.png` });
+  const visible = await page.evaluate(() => { const r = document.getElementById('sec-tortas').getBoundingClientRect(); return r.top < 200 && r.bottom > 0; });
+  ok(visible, `[${tag}] el botón "Tortas" lleva a su sección`);
+  await page.screenshot({ path: `${OUT}/${tag}-10-tortas.png` });
 
   ok(errores.length === 0, `[${tag}] sin errores en consola ${errores.length ? JSON.stringify(errores) : ''}`);
   await ctx.close();
@@ -212,7 +229,7 @@ for (const w of [360, 390, 430]) {
   const anchoDoc = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth));
   const dentro = await page.evaluate(() => { const h = document.querySelector('h1').getBoundingClientRect(); return h.left >= 0 && h.right <= innerWidth && h.top >= 0; });
   ok(anchoDoc <= w && dentro, `[${w}px] sin desborde horizontal (documento ${anchoDoc}px), logo completo`);
-  for (const sec of ['soft', 'artesanal', 'waffles']) {
+  for (const sec of ['soft', 'artesanal', 'cafes', 'waffles']) {
     await page.evaluate((id) => document.getElementById(`sec-${id}`).scrollIntoView(), sec);
     await page.waitForTimeout(900);
     await page.screenshot({ path: `${OUT}/ancho-${w}-${sec}.png` });
@@ -236,7 +253,7 @@ await page.screenshot({ path: `${OUT}/escritorio-portada-${giros.at(-1)}.png` })
 ok(giros.join() === PAUSAS.join(), `[PC] cada giro de la rueda deja caer un ingrediente completo (${giros.join(', ')})`);
 await page.waitForTimeout(300); await page.mouse.wheel(0, 100); await page.waitForTimeout(1800);
 ok(await page.evaluate(() => Math.abs(document.getElementById('carta').getBoundingClientRect().top) < 5), '[PC] con la copa lista, el siguiente giro lleva a la carta');
-for (const sec of ['soft', 'artesanal', 'waffles', 'copas']) {
+for (const sec of ['soft', 'artesanal', 'cafes', 'waffles', 'batidos', 'donas', 'tortas']) {
   await page.evaluate((id) => document.getElementById(`sec-${id}`).scrollIntoView(), sec);
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `${OUT}/escritorio-${sec}.png` });

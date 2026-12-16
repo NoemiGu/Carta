@@ -3,9 +3,8 @@
 // Basada en "DelaCrem – Resumen de productos (borrador)". No es la carta oficial.
 //
 // Cómo editar:
-//  - precio: número en pesos (ej. 2400) o null si está por confirmar (se muestra "Consultar").
-//  - precioDesde: true para mostrar "desde $X".
-//  - foto: nombre de la imagen en public/img (sin "-480.webp").
+//  - precio: número en pesos (ej. 2400) o null si está por confirmar (se muestra "Precio a consultar").
+//  - foto: nombre de la imagen en public/img (sin "-480.webp"; también existe en 720).
 //  - Los "armadores" (soft, artesanal, waffle) se editan más abajo, en `armadores`.
 //    Lo marcado con "por confirmar" no aparece en el borrador: revisar con el local.
 // ─────────────────────────────────────────────────────────────
@@ -14,36 +13,28 @@
 export const categorias = [
   { id: 'soft', nombre: 'Helado soft', corto: 'Soft', frase: 'Suave y cremoso', tipo: 'armador', foto: 'soft-mixto' },
   { id: 'artesanal', nombre: 'Helado artesanal', corto: 'Artesanal', frase: 'De la vitrina', tipo: 'armador', foto: 'p-helado-artesanal' },
+  { id: 'cafes', nombre: 'Cafés', corto: 'Cafés', frase: 'Para tu pausa', tipo: 'armador' },
   { id: 'waffles', nombre: 'Arma tu waffle', corto: 'Waffles', frase: 'Recién hecho, en cono', tipo: 'armador', foto: 'p-waffle-cono' },
-  { id: 'copas', nombre: 'Copas y batidos', corto: 'Copas', frase: 'Para compartir… o no', tipo: 'tarjetas', foto: 'p-copa-clasica' },
-  { id: 'pasteleria', nombre: 'Tortas y pastelería', corto: 'Pastelería', frase: 'Del día, artesanales', tipo: 'tarjetas', foto: 'p-tortas-dia' },
-  { id: 'bebidas', nombre: 'Bebidas', corto: 'Bebidas', frase: 'Café, chocolate y más', tipo: 'tarjetas', foto: 'p-cafe' },
+  // formato: proporción de las fotos de la sección (la misma del recorte en scripts/optimizar-imagenes.mjs).
+  { id: 'batidos', nombre: 'Batidos', corto: 'Batidos', frase: 'Fríos y cremosos', tipo: 'tarjetas', formato: '2 / 3' },
+  { id: 'donas', nombre: 'Donas', corto: 'Donas', frase: 'Esponjosas y glaseadas', tipo: 'tarjetas', formato: '1 / 1' },
+  { id: 'tortas', nombre: 'Tortas', corto: 'Tortas', frase: 'Del día, artesanales', tipo: 'tarjetas', formato: '4 / 5' },
 ];
 
-// Productos fijos (sin decisiones): se muestran en tarjetas.
+// Productos fijos (sin decisiones): una tarjeta por cada variedad, nunca varias juntas en una descripción.
+// precio: null = por confirmar con el local. Al poner el número (ej. 3500) se ve solo "3.500" al final de la descripción.
 export const productos = [
-  // Copas, batidos y especiales
-  { id: 'cono-banado', categoria: 'copas', nombre: 'Cono bañado en chocolate', foto: 'p-cono-banado', descripcion: 'Tu helado cubierto con chocolate.', precio: null },
-  { id: 'copa-clasica', categoria: 'copas', nombre: 'Copa de helado clásica', foto: 'p-copa-clasica', descripcion: 'Bolas de helado, crema, salsa de chocolate, mostacillas y galleta waffle.', precio: null },
-  { id: 'copa-fruta', categoria: 'copas', nombre: 'Copa de helado con fruta', foto: 'p-copa-fruta', descripcion: 'Helado, trozos de fruta, crema, chocolate y waffle.', precio: null },
-  { id: 'copa-confites', categoria: 'copas', nombre: 'Copa con confites', foto: 'p-copa-confites', descripcion: 'Helado, crema, chocolate, confites de colores y barquillo.', precio: null },
-  { id: 'banana-split', categoria: 'copas', nombre: 'Banana split', foto: 'p-banana-split', descripcion: 'Plátano, tres bolas de helado, crema, chocolate y barquillos.', precio: null },
-  { id: 'batido', categoria: 'copas', nombre: 'Batidos y copas heladas', foto: 'p-batidos', descripcion: 'Con salsa de frutilla o de manjar, crema, guinda y waffle.', precio: null },
+  { id: 'batido-chocolate', categoria: 'batidos', nombre: 'Batido de chocolate', foto: 'p-batido-chocolate', descripcion: 'Con salsa de chocolate, crema batida y trozos de chocolate.', precio: null },
+  { id: 'batido-frutilla', categoria: 'batidos', nombre: 'Batido de frutilla', foto: 'p-batido-frutilla', descripcion: 'Con salsa de frutilla, crema batida, frutillas frescas y galleta waffle.', precio: null },
+  { id: 'batido-vainilla', categoria: 'batidos', nombre: 'Batido de vainilla', foto: 'p-batido-vainilla', descripcion: 'Con salsa de caramelo, crema batida y galleta waffle.', precio: null },
 
-  // Tortas y pastelería
-  { id: 'torta-helado', categoria: 'pasteleria', nombre: 'Torta con helado', foto: 'p-torta-helado', descripcion: 'Porción de torta de frutilla, bola de helado, crema y waffle.', precio: null },
-  { id: 'tortas-dia', categoria: 'pasteleria', nombre: 'Tortas del día', foto: 'p-tortas-dia', descripcion: 'Mil hojas, merengue, frutos rojos, cheesecakes, maracuyá, manjar y más.', precio: null },
-  { id: 'donas', categoria: 'pasteleria', nombre: 'Donas', foto: 'p-donas', descripcion: 'Glaseado rosado, chocolate y otras variedades.', precio: null },
-  { id: 'berlines', categoria: 'pasteleria', nombre: 'Berlines', foto: 'p-berlines', descripcion: 'De la vitrina del día.', precio: null },
-  { id: 'croissants', categoria: 'pasteleria', nombre: 'Croissants', foto: 'p-croissants', descripcion: 'Croissants o medialunas.', precio: null },
-  { id: 'muffins', categoria: 'pasteleria', nombre: 'Muffins de chocolate', foto: 'p-muffins', descripcion: 'De la vitrina del día.', precio: null },
+  { id: 'dona-rosada', categoria: 'donas', nombre: 'Dona rosada', foto: 'p-dona-rosada', descripcion: 'Glaseado rosado y mostacillas de chocolate.', precio: null },
+  { id: 'dona-chocolate', categoria: 'donas', nombre: 'Dona de chocolate', foto: 'p-dona-chocolate', descripcion: 'Bañada en chocolate, con hilos de chocolate encima.', precio: null },
+  { id: 'dona-blanca', categoria: 'donas', nombre: 'Dona blanca', foto: 'p-dona-blanca', descripcion: 'Glaseado blanco y mostacillas de chocolate.', precio: null },
 
-  // Bebidas
-  { id: 'cafe', categoria: 'bebidas', nombre: 'Café', foto: 'p-cafe', descripcion: 'Café Mokador en varios tamaños.', precio: null },
-  { id: 'chocolate', categoria: 'bebidas', nombre: 'Chocolate caliente', foto: 'p-chocolate', descripcion: 'Para acompañar tu antojo.', precio: null },
-  { id: 'te', categoria: 'bebidas', nombre: 'Té', foto: 'p-te', descripcion: 'En taza o tetera.', precio: null },
-  { id: 'bebida-lata', categoria: 'bebidas', nombre: 'Bebidas en lata', foto: 'p-bebidas', descripcion: 'Fanta en lata.', precio: null },
-  { id: 'agua', categoria: 'bebidas', nombre: 'Agua embotellada', foto: 'p-agua', descripcion: 'Para refrescarte.', precio: null },
+  { id: 'torta-amor', categoria: 'tortas', nombre: 'Torta amor', foto: 'p-torta-amor', descripcion: 'Finas capas de hojarasca con manjar, crema, frambuesa y merengue.', precio: null },
+  { id: 'torta-chocolate', categoria: 'tortas', nombre: 'Torta de chocolate', foto: 'p-torta-chocolate', descripcion: 'Bizcocho húmedo, relleno y cobertura de chocolate.', precio: null },
+  { id: 'torta-maracuya', categoria: 'tortas', nombre: 'Torta de maracuyá', foto: 'p-torta-maracuya', descripcion: 'Bizcocho con crema y cubierta de maracuyá.', precio: null },
 ];
 
 // Sabores de la vitrina (la foto tiene poca resolución; hay cerca de 18, por confirmar).
@@ -148,6 +139,19 @@ export const armadores = {
     ],
   },
 
+  // El orden de los cafés es el mismo de la mesa giratoria (blender/cafes.py): no cambiarlo sin rehacer los renders.
+  // precio: null = por confirmar. Al poner el número (ej. 2800) se ve solo "2.800" al final de la descripción.
+  cafe: {
+    inicial: 'caramelo', // el que se ve primero
+    cafes: [
+      { id: 'clasico', corto: 'Clásico', nombre: 'Café clásico', descripcion: 'Espresso con leche cremada y arte latte, servido en taza.', precio: null },
+      { id: 'mocaccino', corto: 'Mocaccino', nombre: 'Mocaccino', descripcion: 'Espresso con chocolate y leche, coronado con crema y virutas de chocolate.', precio: null },
+      { id: 'caramelo', corto: 'Caramelo', nombre: 'Café caramelo', descripcion: 'Espresso suave con leche cremada, coronado con crema y salsa de caramelo.', precio: null },
+      { id: 'avellana', corto: 'Avellana', nombre: 'Café avellana', descripcion: 'Espresso con leche y avellana, coronado con crema y avellanas tostadas.', precio: null },
+      { id: 'vainilla', corto: 'Vainilla', nombre: 'Café vainilla', descripcion: 'Espresso suave con leche y vainilla, coronado con crema.', precio: null },
+    ],
+  },
+
   waffle: {
     nombre: 'Waffle en cono',
     descripcion: 'Recién hecho. Elige lo que lleva.',
@@ -168,10 +172,8 @@ export const armadores = {
   },
 };
 
-export const formatoPrecio = (p) =>
-  p == null ? 'Consultar' : p.toLocaleString('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 });
-
-export const precioProducto = (p) => (p.precio == null ? 'Consultar precio' : `${p.precioDesde ? 'desde ' : ''}${formatoPrecio(p.precio)}`);
+// Los precios se escriben sin símbolo de moneda: 8500 → "8.500".
+export const formatoPrecio = (p) => (p == null ? 'Consultar' : String(p).replace(/\B(?=(\d{3})+$)/g, '.'));
 
 // Junta una lista en español: "a, b y c".
 export const enLista = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs.at(-1)}`);

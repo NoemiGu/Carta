@@ -63,6 +63,17 @@
 }
 @media (prefers-reduced-motion: reduce) { .copa-flota { animation: none; } }
 
+/* Cafés: en pantallas grandes la foto entra por la derecha con una ola y se funde con el blanco de la tarjeta.
+   Son capas blancas fijas encima (no una máscara sobre la foto): así no se recalcula nada mientras la mesa gira. */
+@variant lg {
+  .cafe-escena::before, .cafe-escena::after { content: ""; position: absolute; inset: -2px; z-index: 1; pointer-events: none; will-change: transform; }
+  .cafe-escena::before {
+    --orilla: linear-gradient(to bottom, transparent 12%, rgb(0 0 0 / 0.5) 27%, #000 42%), linear-gradient(to right, #000 1%, rgb(0 0 0 / 0.92) 7%, rgb(0 0 0 / 0.5) 18%, rgb(0 0 0 / 0.08) 29%, transparent 35%);
+    background: #fff; -webkit-mask: var(--orilla); mask: var(--orilla); -webkit-mask-composite: source-in; mask-composite: intersect;
+  }
+  .cafe-escena::after { background: radial-gradient(112% 130% at 108% 92%, transparent 99.85%, #fff 100%); }
+}
+
 /* Skeleton reutilizable */
 .skeleton {
   background: linear-gradient(100deg, #EEF1F1 30%, #F8FAFA 50%, #EEF1F1 70%);

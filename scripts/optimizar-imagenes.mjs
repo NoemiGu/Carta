@@ -18,6 +18,17 @@ mkdirSync(TMP, { recursive: true });
 export const fotos = [
   // La presentación (helado con caramelo) se prepara aparte: ver blender/copa.py y scripts/copa.mjs.
 
+  // Batidos, donas y tortas: una foto por variedad. El recorte sigue el `formato` de la sección en src/data/carta.js.
+  { file: 'image/batido 1.png', out: 'p-batido-chocolate', widths: [480, 720] },
+  { file: 'image/batido 2.png', out: 'p-batido-frutilla', widths: [480, 720] },
+  { file: 'image/batido 3.png', out: 'p-batido-vainilla', widths: [480, 720] },
+  { file: 'image/dona 1.png', crop: { left: 252, top: 0, width: 1024, height: 1024 }, out: 'p-dona-rosada', widths: [480, 720] },
+  { file: 'image/dona 2.png', crop: { left: 228, top: 0, width: 1024, height: 1024 }, out: 'p-dona-chocolate', widths: [480, 720] },
+  { file: 'image/dona 3.png', crop: { left: 248, top: 0, width: 1024, height: 1024 }, out: 'p-dona-blanca', widths: [480, 720] },
+  { file: 'image/torta amor.jpg', crop: { left: 0, top: 109, width: 731, height: 914 }, out: 'p-torta-amor', widths: [480, 720] },
+  { file: 'image/torta chocolate.png', crop: { left: 0, top: 540, width: 1152, height: 1440 }, out: 'p-torta-chocolate', widths: [480, 720] },
+  { file: 'image/torta maracuya.jpg', crop: { left: 0, top: 61, width: 736, height: 920 }, out: 'p-torta-maracuya', widths: [480, 720] },
+
   // Tarjetas de productos (recortes de las fotos reales del local)
   { src: '234117', crop: { left: 95, top: 285, width: 450, height: 438 }, out: 'p-helado-soft', widths: [480] },
   { src: '233557', crop: { left: 150, top: 230, width: 520, height: 300 }, out: 'p-helado-artesanal', widths: [480] },

@@ -38,3 +38,19 @@ Para rehacer los renders (solo si cambia la forma), en este orden: `bash blender
 ## Otros armadores que todavía tiñen una foto
 
 - **Arma tu waffle**: la bola de helado sigue siendo `bola-gris.webp` teñida de vainilla. Hay que cambiarla por una foto real.
+
+## Cafés: mesa giratoria hecha en Blender
+
+Cinco tazas sobre una misma mesa de mármol. Al elegir una (o al arrastrar la foto hacia el lado), la mesa gira y la trae al frente: 320 cuadros, 64 por café, repartidos en el tiempo (la curva de `mesaCafes.js` debe ser la misma de `a_cuadro` en `cafes.py`).
+
+- **Nombres, descripciones y precios:** `armadores.cafe` en `src/data/carta.js`. El orden debe ser el mismo de la mesa.
+- **Página:** `src/components/armadores/ArmadorCafe.jsx`. **Giro:** `mesaCafes.js` (duración en `UNO` y `DOS`).
+- **Escena 3D:** `blender/cafes.py`. Para rehacerla (unos 60 minutos): `bash blender/b.sh blender/cafes.py cuadros 0-319 110`, `... cafes.py iconos 256` y al final `node scripts/cafes.mjs`. Antes hay que borrar `blender/salida/cafes/c*.png`.
+- **Café nuevo:** hay que modelarlo en `cafes.py` y rehacer el giro.
+- **Por confirmar con el local:** los cinco cafés, sus descripciones y sus precios.
+
+## Batidos, donas y tortas
+
+- Una tarjeta por variedad. Datos en `productos` (`src/data/carta.js`); recortes de las fotos en `scripts/optimizar-imagenes.mjs` (`npm run img`).
+- **Faltan los precios** de los 9 productos, de los 5 cafés, del helado soft y del waffle: cambiar `precio: null` por el número (ej. `3500`). Se muestra "3.500", sin símbolo, al final de la descripción.
+- Salieron de la carta: copas, cono bañado, banana split, torta con helado, berlines, croissants, muffins, café, chocolate, té, bebidas y agua. Sus fotos siguen en `public/img/p-*-480.webp`.
