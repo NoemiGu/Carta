@@ -3,7 +3,7 @@ import { MessageCircle } from 'lucide-react';
 import { pedirPorWhatsApp } from '../../config.js';
 
 // Botón final de cada armador: resume lo elegido y abre WhatsApp con el pedido escrito.
-// `etiqueta` es lo que se ve en el botón; `pedido` el texto que se envía; `precio` se muestra abajo.
+// `etiqueta` es lo que se ve en el botón; `pedido` el texto que se envía; `precio` (opcional) se muestra abajo.
 export default function BotonPedido({ etiqueta, pedido, precio }) {
   return (
     <div className="mt-5">
@@ -28,7 +28,7 @@ export default function BotonPedido({ etiqueta, pedido, precio }) {
         </AnimatePresence>
       </motion.button>
       <p className="mt-2 text-center text-sm text-petroleo/70">
-        {precio} · Se abre WhatsApp con tu pedido escrito
+        {precio && `${precio} · `}Se abre WhatsApp con tu pedido escrito
       </p>
     </div>
   );

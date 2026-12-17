@@ -52,5 +52,6 @@ Cinco tazas sobre una misma mesa de mármol. Al elegir una (o al arrastrar la fo
 ## Batidos, donas y tortas
 
 - Una tarjeta por variedad. Datos en `productos` (`src/data/carta.js`); recortes de las fotos en `scripts/optimizar-imagenes.mjs` (`npm run img`).
-- **Faltan los precios** de los 9 productos, de los 5 cafés, del helado soft y del waffle: cambiar `precio: null` por el número (ej. `3500`). Se muestra "3.500", sin símbolo, al final de la descripción.
-- Salieron de la carta: copas, cono bañado, banana split, torta con helado, berlines, croissants, muffins, café, chocolate, té, bebidas y agua. Sus fotos siguen en `public/img/p-*-480.webp`.
+- **Precios de muestra (inventados)** en el helado soft y los 5 cafés: reemplazarlos por los reales antes de publicar.
+- **Faltan los precios** de los 9 productos y del waffle: cambiar `precio: null` por el número (ej. `3500`). Se muestra "3.500", sin símbolo, al final de la descripción.
+- Salieron de la carta: copas, cono bañado, banana split, torta con helado, berlines, croissants, muffins, café, chocolate, té, bebidas y agua. Sus fotos se borraron (limpieza del 2026-12-17).

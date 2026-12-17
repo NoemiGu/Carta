@@ -59,7 +59,7 @@ export default function ArmadorSoft() {
 
   return (
     <div className="rounded-[1.75rem] bg-nube p-4 ring-1 ring-petroleo/5 sm:p-6">
-      <div className="grid grid-cols-[44%_1fr] items-center gap-3 sm:grid-cols-[minmax(0,300px)_minmax(0,380px)] sm:justify-center sm:gap-10">
+      <div className="grid grid-cols-[44%_minmax(0,1fr)] max-[374px]:grid-cols-[38%_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[minmax(0,300px)_minmax(0,380px)] sm:justify-center sm:gap-10">
         {/* Escena: el cono */}
         <div ref={escena} className="relative aspect-[5/9] w-full" aria-live="polite">
           <div className="pedestal absolute inset-x-[2%] bottom-[3%] top-[18%] rounded-[999px] bg-vainilla" />
@@ -85,17 +85,17 @@ export default function ArmadorSoft() {
         {/* Sabores */}
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-turquesa-hondo">Elige tu sabor</p>
-          <ul className="mt-2 flex flex-col gap-2" role="radiogroup" aria-label="Sabor del helado soft">
+          <ul className="mt-2 grid auto-rows-fr gap-2" role="radiogroup" aria-label="Sabor del helado soft">
             {sabores.map((s) => {
               const sel = s.id === sabor;
               return (
-                <li key={s.id}>
+                <li key={s.id} className="flex">
                   <button
                     type="button"
                     role="radio"
                     aria-checked={sel}
                     onClick={() => setSabor(s.id)}
-                    className={`relative flex min-h-16 w-full items-center gap-2.5 rounded-2xl px-2.5 py-2 text-left transition-colors duration-200 ${sel ? 'text-white' : 'bg-white text-petroleo ring-1 ring-petroleo/10'}`}
+                    className={`relative flex min-h-16 w-full items-center gap-2.5 rounded-2xl px-2.5 py-2 text-left max-[374px]:gap-2 max-[374px]:px-2 transition-colors duration-200 ${sel ? 'text-white' : 'bg-white text-petroleo ring-1 ring-petroleo/10'}`}
                   >
                     {sel && (
                       <motion.span
@@ -104,14 +104,24 @@ export default function ArmadorSoft() {
                         transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                       />
                     )}
-                    <span className="relative size-11 shrink-0 overflow-hidden rounded-full ring-2 ring-white/70" style={{ background: s.fondo }}>
+                    <span className="relative size-11 max-[374px]:size-9 shrink-0 overflow-hidden rounded-full ring-2 ring-white/70" style={{ background: s.fondo }}>
                       <img src={`/img/${s.foto}.webp`} alt="" width="360" height="877" loading="lazy" className="absolute left-1/2 top-[6%] h-[230%] w-auto max-w-none -translate-x-1/2" />
                     </span>
                     <span className="relative min-w-0 flex-1">
                       <span className="block font-titulo text-[1.05rem] leading-tight">{s.nombre}</span>
-                      <span className={`block text-xs leading-snug ${sel ? 'text-white/85' : 'text-petroleo/70'}`}>{s.detalle}</span>
+                      <span className={`block text-xs leading-snug ${sel ? 'text-white/85' : 'text-petroleo/70'}`}>
+                        {s.detalle}{' '}
+                        <span data-precio className="whitespace-nowrap">
+                          {precio == null ? 'Precio a consultar' : <>{formatoPrecio(precio)}<span className="sr-only"> pesos</span></>}
+                        </span>
+                      </span>
                     </span>
-                    {sel && <Check size={18} strokeWidth={3} aria-hidden="true" className="relative mr-0.5 shrink-0" />}
+                    {/* En la esquina, fuera de la fila: al elegir, el texto no pierde espacio ni se mueve. */}
+                    {sel && (
+                      <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 500, damping: 24 }} className="absolute -right-1.5 -top-1.5 grid size-6 place-items-center rounded-full bg-turquesa-hondo text-white ring-2 ring-white">
+                        <Check size={14} strokeWidth={3.2} aria-hidden="true" />
+                      </motion.span>
+                    )}
                   </button>
                 </li>
               );
@@ -124,7 +134,6 @@ export default function ArmadorSoft() {
       <BotonPedido
         etiqueta={`Pedir soft de ${actual.nombre.toLowerCase()}`}
         pedido={`1 helado soft de ${actual.nombre.toLowerCase()}.`}
-        precio={formatoPrecio(precio) === 'Consultar' ? 'Precio: consultar' : formatoPrecio(precio)}
       />
       </div>
     </div>

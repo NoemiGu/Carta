@@ -11,10 +11,10 @@
 
 // Secciones en el orden en que aparecen. tipo 'armador' = se arma a gusto; 'tarjetas' = productos fijos.
 export const categorias = [
-  { id: 'soft', nombre: 'Helado soft', corto: 'Soft', frase: 'Suave y cremoso', tipo: 'armador', foto: 'soft-mixto' },
-  { id: 'artesanal', nombre: 'Helado artesanal', corto: 'Artesanal', frase: 'De la vitrina', tipo: 'armador', foto: 'p-helado-artesanal' },
+  { id: 'soft', nombre: 'Helado soft', corto: 'Soft', frase: 'Suave y cremoso', tipo: 'armador' },
+  { id: 'artesanal', nombre: 'Helado artesanal', corto: 'Artesanal', frase: 'De la vitrina', tipo: 'armador' },
   { id: 'cafes', nombre: 'Cafés', corto: 'Cafés', frase: 'Para tu pausa', tipo: 'armador' },
-  { id: 'waffles', nombre: 'Arma tu waffle', corto: 'Waffles', frase: 'Recién hecho, en cono', tipo: 'armador', foto: 'p-waffle-cono' },
+  { id: 'waffles', nombre: 'Arma tu waffle', corto: 'Waffles', frase: 'Recién hecho, en cono', tipo: 'armador' },
   // formato: proporción de las fotos de la sección (la misma del recorte en scripts/optimizar-imagenes.mjs).
   { id: 'batidos', nombre: 'Batidos', corto: 'Batidos', frase: 'Fríos y cremosos', tipo: 'tarjetas', formato: '2 / 3' },
   { id: 'donas', nombre: 'Donas', corto: 'Donas', frase: 'Esponjosas y glaseadas', tipo: 'tarjetas', formato: '1 / 1' },
@@ -64,7 +64,7 @@ export const armadores = {
   soft: {
     nombre: 'Helado soft',
     descripcion: 'Suave y cremoso, en cono.',
-    precio: null,
+    precio: 1500, // PRECIO DE MUESTRA (inventado): reemplazar por el real
     sabores: [
       { id: 'mixto', nombre: 'Mixto', detalle: 'Vainilla y chocolate', foto: 'soft-mixto', fondo: '#EEDACB' },
       { id: 'vainilla', nombre: 'Vainilla', detalle: 'El clásico', foto: 'soft-vainilla', fondo: '#F6E6C4' },
@@ -140,15 +140,15 @@ export const armadores = {
   },
 
   // El orden de los cafés es el mismo de la mesa giratoria (blender/cafes.py): no cambiarlo sin rehacer los renders.
-  // precio: null = por confirmar. Al poner el número (ej. 2800) se ve solo "2.800" al final de la descripción.
+  // PRECIOS DE MUESTRA (inventados): reemplazar por los reales. Con el número (ej. 2800) se ve solo "2.800" al final de la descripción.
   cafe: {
     inicial: 'caramelo', // el que se ve primero
     cafes: [
-      { id: 'clasico', corto: 'Clásico', nombre: 'Café clásico', descripcion: 'Espresso con leche cremada y arte latte, servido en taza.', precio: null },
-      { id: 'mocaccino', corto: 'Mocaccino', nombre: 'Mocaccino', descripcion: 'Espresso con chocolate y leche, coronado con crema y virutas de chocolate.', precio: null },
-      { id: 'caramelo', corto: 'Caramelo', nombre: 'Café caramelo', descripcion: 'Espresso suave con leche cremada, coronado con crema y salsa de caramelo.', precio: null },
-      { id: 'avellana', corto: 'Avellana', nombre: 'Café avellana', descripcion: 'Espresso con leche y avellana, coronado con crema y avellanas tostadas.', precio: null },
-      { id: 'vainilla', corto: 'Vainilla', nombre: 'Café vainilla', descripcion: 'Espresso suave con leche y vainilla, coronado con crema.', precio: null },
+      { id: 'clasico', corto: 'Clásico', nombre: 'Café clásico', descripcion: 'Espresso con leche cremada y arte latte, servido en taza.', precio: 2200 },
+      { id: 'mocaccino', corto: 'Mocaccino', nombre: 'Mocaccino', descripcion: 'Espresso con chocolate y leche, coronado con crema y virutas de chocolate.', precio: 2900 },
+      { id: 'caramelo', corto: 'Caramelo', nombre: 'Café caramelo', descripcion: 'Espresso suave con leche cremada, coronado con crema y salsa de caramelo.', precio: 2800 },
+      { id: 'avellana', corto: 'Avellana', nombre: 'Café avellana', descripcion: 'Espresso con leche y avellana, coronado con crema y avellanas tostadas.', precio: 2900 },
+      { id: 'vainilla', corto: 'Vainilla', nombre: 'Café vainilla', descripcion: 'Espresso suave con leche y vainilla, coronado con crema.', precio: 2700 },
     ],
   },
 

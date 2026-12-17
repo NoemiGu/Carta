@@ -92,7 +92,7 @@ export default function ArmadorCafe() {
         <div className="grid" aria-live="polite">
           {/* todas las descripciones ocupan el mismo lugar: el botón no salta al cambiar */}
           {cafes.map((c) => (
-            <p key={c.id} aria-hidden="true" className="invisible col-start-1 row-start-1 pt-9 text-[0.98rem] leading-snug md:pt-12 md:text-lg md:leading-snug">{c.descripcion} Precio a consultar</p>
+            <p key={c.id} aria-hidden="true" className="invisible col-start-1 row-start-1 pt-9 text-[0.98rem] leading-snug md:pt-12 md:text-lg md:leading-snug">{c.descripcion} {c.precio == null ? 'Precio a consultar' : formatoPrecio(c.precio)}</p>
           ))}
           <AnimatePresence initial={false}>
             <motion.div
