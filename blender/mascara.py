@@ -1,7 +1,7 @@
 # Prepara el molde desde "helado 1 bolita.png": separa la bola del cono y encuentra los trozos.
 import sys, os; AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI)
 from comun import *
-f = leer(os.path.join(AQUI, '../referencias/helado 1 bolita.png'))[358 - 14:358 + 1100, 228 - 14:228 + 1312 + 14]
+f = leer(os.path.join(AQUI, '../_apoyo/referencias/helado 1 bolita.png'))[358 - 14:358 + 1100, 228 - 14:228 + 1312 + 14]
 H, W = f.shape[:2]; a = f[..., 3]; rgb = np.maximum(f[..., :3], .004)
 rg = np.log(rgb[..., 0] / rgb[..., 1]); bg = np.log(rgb[..., 2] / rgb[..., 1]); lu = np.log(rgb @ np.array([.3, .59, .11]))
 Y, X = np.mgrid[0:H, 0:W]

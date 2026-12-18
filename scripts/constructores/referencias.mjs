@@ -1,4 +1,4 @@
-// Recursos del helado artesanal a partir de las imágenes de referencia del cliente (carpeta referencias/).
+// Recursos del helado artesanal a partir de las imágenes de referencia del cliente (carpeta _apoyo/referencias/).
 // Todas comparten cono, luz y ángulo. Las salsas y los toppings vienen como capas aisladas (fondo transparente),
 // alineadas píxel a píxel con "helado 1 bolita.png": no se dibuja nada.
 //
@@ -9,7 +9,7 @@
 import sharp from 'sharp';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
-const R = 'referencias/';
+const R = '_apoyo/referencias/';
 const BASE = R + 'helado 1 bolita.png';
 // La bola de la base (en px de la imagen base 1752×2336): las capas se ubican relativas a este cuadro.
 export const BOLA_BASE = { x: 228, y: 358, w: 1312, h: 1082 }; // abajo = 1440 (falda sobre el borde del cono)

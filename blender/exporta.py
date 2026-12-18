@@ -25,7 +25,7 @@ tonos = {}
 for s in SAB:
     f = leer(os.path.join(AQUI, f'../public/img/bolas/{s}.webp')); c = f[f[..., 3] > .98][:, :3]
     if s == 'pistacho':   # la foto grande es la mejor referencia de este sabor
-        g = leer(os.path.join(AQUI, '../referencias/helado 1 bolita.png'))[358 - 14:358 + 1100, 228 - 14:228 + 1312 + 14, :3]; c = g[ok & (E['idG'] == 0) & (E['idC'] == 0)][::5]
+        g = leer(os.path.join(AQUI, '../_apoyo/referencias/helado 1 bolita.png'))[358 - 14:358 + 1100, 228 - 14:228 + 1312 + 14, :3]; c = g[ok & (E['idG'] == 0) & (E['idC'] == 0)][::5]
     l = c @ np.array([.3, .59, .11]); sat = np.log(np.maximum(c[:, 0], .02) / np.maximum(c[:, 1], .02)); med = np.median(sat)
     keep = np.abs(sat - med) < .24 + .06 * (s in ('yogurt-frambuesa', 'frutilla', 'arandano')); c, l = c[keep], l[keep]
     r = np.argsort(np.argsort(l)) / len(l)
